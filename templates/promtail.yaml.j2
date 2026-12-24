@@ -3,29 +3,27 @@ server:
   grpc_listen_port: 0
 
 positions:
-  filename: /tmp/positions.yaml
+  filename: {{ promtail_positions_file | default('/tmp/positions.yaml') | tojson }}
 
 clients:
-  - url: http://{{ loki_ip }}:{{ loki_port }}/loki/api/v1/push
+  - url: {{ ('http://' ~ loki_ip ~ ':' ~ (loki_port | default(3100)) ~ '/loki/api/v1/push') | tojson }}
 
 scrape_configs:
-  # Обычные файлы журналов
   - job_name: system
     static_configs:
       - targets: [localhost]
         labels:
           job: varlogs
-          host: "{{ ansible_hostname }}"
+          host: {{ node | string | tojson }}
           __path__: /var/log/{syslog,dmesg,kern.log}
 
-  # journald — labels ВНУТРИ journal
   - job_name: journal-var
     journal:
       max_age: 12h
-      path: /var/log/journal
+      path: {{ promtail_journal_path | default('/var/log/journal') | tojson }}
       labels:
         job: systemd-journal
-        host: "{{ ansible_hostname }}"
+        host: {{ node | string | tojson }}
     relabel_configs:
       - source_labels: ['__journal__systemd_unit']
-        target_label: 'unit'
+        target_label: unit
