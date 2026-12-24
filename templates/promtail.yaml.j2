@@ -1,3 +1,11 @@
+{# По умолчанию это то же короткое имя, что и ansible_hostname. #}
+{% if promtail_host_label is defined %}
+{% set node = promtail_host_label %}
+{% elif ansible_facts is defined and ansible_facts.hostname is defined %}
+{% set node = ansible_facts.hostname %}
+{% else %}
+{% set node = ansible_hostname %}
+{% endif %}
 server:
   http_listen_port: 9080
   grpc_listen_port: 0
