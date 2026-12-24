@@ -1,0 +1,27 @@
+---
+- name: Fail2ban
+  hosts: all
+  become: true
+  remote_user: quehoras
+
+  tasks:
+    - name: Install fail2ban
+      ansible.builtin.apt:
+        name: fail2ban
+        state: present
+        update_cache: true
+      notify: Restart fail2ban
+
+    - name: Create config
+      ansible.builtin.template:
+        src: templates/defaults-debian.conf.j2
+        dest: /etc/fail2ban/jail.d/defaults-debian.conf
+        mode: 644
+      notify: Restart fail2ban
+
+  handlers:
+    - name: Restart fail2ban
+      ansible.builtin.systemd_service:
+        name: fail2ban
+        state: restarted
+        enabled: true

@@ -1,0 +1,9 @@
+[sshd]
+enabled = true
+port = ssh
+filter = sshd
+logpath = /var/log/journal
+backend = systemd
+maxretry = 2
+bantime = 3600000
+findtime = 72000

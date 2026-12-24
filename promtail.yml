@@ -1,0 +1,51 @@
+---
+- name: Promtail
+  hosts: all
+  become: true
+  remote_user: quehoras
+
+  tasks:
+#    - name: Download promtail
+#      ansible.builtin.get_url:
+#        url: "https://github.com/grafana/loki/releases/download/v2.8.8/promtail-linux-amd64.zip"
+#        dest: "/home/{{ ansible_user }}/promtail-linux-amd64.zip"
+#        mode: "0755"
+
+    - name: Install unzip
+      ansible.builtin.apt:
+        name: unzip
+        state: present
+
+    - name: Unarchive zip
+      ansible.builtin.unarchive:
+        src: /home/{{ ansible_user }}/promtail-linux-amd64.zip
+        dest: /usr/local/bin/
+        remote_src: yes
+
+    - name: Copy bin
+      ansible.builtin.copy:
+        src: /usr/local/bin/promtail-linux-amd64
+        dest: /usr/local/bin/promtail
+        remote_src: yes
+        mode: '0755'
+
+    - name: Create config dir
+      ansible.builtin.file:
+        path: /etc/promtail
+        state: directory
+
+    - name: Create promtail config
+      ansible.builtin.template:
+        src: templates/promtail.yaml.j2
+        dest: /etc/promtail/promtail.yaml
+
+    - name: Create promtail service
+      ansible.builtin.copy:
+        src: files/promtail.service
+        dest: /etc/systemd/system/promtail.service
+
+    - name: Start service
+      ansible.builtin.systemd_service:
+        state: restarted
+        daemon-reload: true
+        name: promtail
